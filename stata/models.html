@@ -76,14 +76,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-29518f4377f01f4fdcc517c7b887e5fd.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-6e77a575aec47b8bedfce8aad2e46662.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-29518f4377f01f4fdcc517c7b887e5fd.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-a81037fe03a83064b203f4a5c706eae0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-5280d74561f8e018e85662f27709b37e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-a81037fe03a83064b203f4a5c706eae0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-5169b48857578369da2dc95b0947f70c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-b48f32132bab13c6c4ab4a511e598c66.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-5169b48857578369da2dc95b0947f70c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -145,6 +145,7 @@ window.Quarto = {
 };
 </script>
 
+<link rel="stylesheet" href="../site_libs/quarto-contrib/quarto-project/IQSS/dss-theme/assets/fonts/reading.css">
 </head>
 
 <body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
@@ -1556,19 +1557,29 @@ logit(p(SAT1000_i = 1)) = ln \left( \frac{p(SAT1000_i = 1)}{1-p(SAT1000_i = 1)} 
   const KEY = "quarto-color-scheme";
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   const stored = () => { try { return window.localStorage.getItem(KEY); } catch { return null; } };
+  const remember = (value) => {
+    try {
+      if (value === null) window.localStorage.removeItem(KEY);
+      else window.localStorage.setItem(KEY, value);
+    } catch {}
+  };
   const mode = () => { const s = stored(); return s === "alternate" ? "dark" : s === "default" ? "light" : "system"; };
   const isDark = () => document.body.classList.contains("quarto-dark");
   const apply = (dark) => {
     if (isDark() === dark) return;
-    if (typeof window.quartoToggleColorScheme === "function") { window.quartoToggleColorScheme(); }
+    // Apply the selected appearance directly through Quarto's rendered helper.
+    // Its toggle instead inverts shared storage, which may describe another tab.
+    // Applying a theme must not write storage or tabs can trigger one another.
+    if (typeof toggleColorMode !== "function") return;
+    toggleColorMode(dark);
+    if (typeof refreshSafariScrollbar === "function") refreshSafariScrollbar();
+    if (typeof toggleGiscusIfUsed === "function") toggleGiscusIfUsed(dark, mq.matches);
+    window.dispatchEvent(new Event("resize"));
   };
   const choose = (m) => {
     const dark = m === "dark" ? true : m === "light" ? false : mq.matches;
+    remember(m === "system" ? null : dark ? "alternate" : "default");
     apply(dark);
-    try {
-      if (m === "system") { window.localStorage.removeItem(KEY); }
-      else { window.localStorage.setItem(KEY, dark ? "alternate" : "default"); }
-    } catch {}
     mark();
   };
   const items = [["light", "Light", "bi-sun"], ["dark", "Dark", "bi-moon"], ["system", "System", "bi-circle-half"]];
@@ -1608,6 +1619,14 @@ logit(p(SAT1000_i = 1)) = ln \left( \frac{p(SAT1000_i = 1)}{1-p(SAT1000_i = 1)} 
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", build); } else { build(); }
   // Quarto's listener re-applies the OS preference on change when nothing is stored; keep the tick in step.
   mq.addEventListener("change", () => setTimeout(mark, 0));
+  // Sites on the same origin share this preference. Read its current value,
+  // rather than an earlier queued event, to keep open pages and menus in step.
+  window.addEventListener("storage", (event) => {
+    if (event.key !== KEY && event.key !== null) return;
+    const m = mode();
+    apply(m === "system" ? mq.matches : m === "dark");
+    mark();
+  });
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
