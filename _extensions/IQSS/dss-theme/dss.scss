@@ -1,68 +1,42 @@
 /*-- scss:defaults --*/
-// The IQSS site's own values, so every DSS page reads as a sibling of the Data Science Services landing
-// page: Questrial for headings, Montserrat for text, band blue #3C72B4, button orange #BF5803.
-// The tokens live here; the training index (sites/dss-training/theme.scss) adds only its own colors on top.
-// Cosmo pulls in Source Sans Pro from Google on every page, and nothing in this theme or in Quarto's
-// output ever sets it as a font-family: a whole cross-origin round trip for a font that never renders.
-// Bootswatch guards that import behind $web-font-path, so false removes it.
+// Font files are served with the extension. Suppress Cosmo's Google Fonts import.
 $web-font-path: false;
 
-$font-family-sans-serif: Montserrat, "Helvetica Neue", Arial, sans-serif !default;
-$headings-font-family: Questrial, Montserrat, sans-serif !default;
-$headings-font-weight: 400 !default;
+$font-family-sans-serif: "Source Sans 3", "Helvetica Neue", Arial, sans-serif !default;
+$font-family-monospace: "JetBrains Mono", Menlo, Consolas, monospace !default;
+$dss-reading-font: Literata, Georgia, serif !default;
+$headings-font-family: $font-family-sans-serif !default;
+$headings-font-weight: 600 !default;
 $font-size-base: 1rem !default;
-$body-color: #1e1e1e !default;
+$body-color: #4a4037 !default;
 $pre-color: $body-color !default;   // output blocks; Bootstrap's default is $body-emphasis-color, black in both modes
-// The ground is paper rather than white (0.7.0, Steve): a white page reads as too bright to work on.
-// One warmth for the whole surface -- ground, navbar, footer -- with the panel tone and the rule
-// stepped off it by the same amounts the old gray pair sat off white, so nothing reads half-changed.
-// Chosen from a swatch page that repainted real pages; it is the tone the console drawing calls paper.
-// dss-dark.scss is a separate set of tokens and is untouched.
-$body-bg: #f7f4ec !default;
+$body-bg: #e9e1d1 !default;
 $primary: #3c72b4 !default;
-$link-color: #3c72b4 !default;
-$navbar-bg: #f7f4ec !default;
-$navbar-fg: #1e1e1e !default;
-$navbar-hl: #3c72b4 !default;
-$footer-bg: #f7f4ec !default;
+$link-color: #345f96 !default;
+$navbar-bg: #e9e1d1 !default;
+$navbar-fg: #4a4037 !default;
+$navbar-hl: #345f96 !default;
+$footer-bg: #e9e1d1 !default;
 $footer-fg: #5c677a !default;
-$code-block-bg: #ece9e1 !default;
+$code-block-bg: #e1d9c9 !default;
 $code-color: #234a75 !default;
-$callout-color-note: #3c72b4 !default;
+$callout-color-note: #345f96 !default;
 $callout-color-tip: #2f8a8a !default;
 $callout-color-warning: #bf5803 !default;
 $callout-color-important: #bf5803 !default;
 $callout-color-caution: #7a5c93 !default;
 
-$dss-blue: #3c72b4 !default;
+$dss-blue: #345f96 !default;
 $dss-orange: #bf5803 !default;
-$dss-light: #ece9e1 !default;
+$dss-light: #e1d9c9 !default;
 $dss-muted: #5c677a !default;
-$dss-rule: #dcd9d2 !default;
+$dss-rule: #cdc5b6 !default;
+$dss-note-bg: mix($callout-color-note, $body-bg, 4%) !default;
 $dss-callout-tint: 10% !default;   // a callout box: this much of its color on the page ground (the tint Quarto itself uses for a title strip)
 
 /*-- scss:rules --*/
 
-// The fonts are served from this site rather than from Google. The @import that used to sit in the
-// defaults above cost four sequential steps before any webfont existed -- parse a 511 KB stylesheet,
-// discover the import, fetch a stylesheet from fonts.googleapis.com, fetch the files from
-// fonts.gstatic.com -- so every page painted in Helvetica and re-flowed when Montserrat arrived.
-// Montserrat is wider, so the line breaks moved: the jitter on a hard refresh.
-//
-// They are embedded as data URIs rather than shipped as files, because Quarto copies only the
-// extension assets it learns about from configuration -- the logo and the favicon -- and will not
-// copy a font referenced from SCSS. A relative url() also resolves differently in this repository
-// than in a consumer, where the extension sits under _extensions/IQSS/. Embedding sidesteps both,
-// and because the stylesheet blocks rendering the font is present before anything paints, so there
-// is no swap to see. It costs 65 KB of base64 on a stylesheet that was already 511 KB.
-//
-// The originals are in assets/fonts/ with their license and the command to refresh them; the base64
-// below is generated from those files, so change them there and re-encode rather than editing this.
-// font-display is block, not swap. swap explicitly allows the browser to paint the fallback first and
-// re-flow when the real face arrives, which it still did even with the font embedded -- the table of
-// contents re-wrapped in its fixed 252px column. There is no network here to wait on, so block costs
-// nothing and forbids that first paint. Bootstrap Icons uses block for the same reason.
-// Montserrat is a variable font: one file covers 400 to 600.
+// Keep the original faces available to sites with custom landing-page artwork.
 @font-face {
   font-family: "Montserrat";
   font-style: normal;
@@ -86,11 +60,11 @@ $dss-callout-tint: 10% !default;   // a callout box: this much of its color on t
 // scrollbar vanishes and the centered content jumps right by its width while the search is open.
 html { scrollbar-gutter: stable; }
 body { line-height: 1.55; }
-h1 { font-size: 36px; line-height: 1.15; text-wrap: balance; }
-h2 { font-size: 26px; line-height: 1.25; border-bottom: 0; padding-bottom: 0; text-wrap: balance; }
-h3 { font-size: 20px; }
-h4 { font-size: 17px; font-family: Montserrat, sans-serif; font-weight: 500; }
-.eyebrow { font: 600 11.5px Montserrat, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: $dss-muted; margin-bottom: 6px; }
+h1 { font-size: 40px; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+h2 { font-size: 30px; line-height: 1.25; border-bottom: 0; padding-bottom: 0; text-wrap: balance; }
+h3 { font-size: 24px; }
+h4 { font-size: 17px; font-family: $font-family-sans-serif; font-weight: 500; }
+.eyebrow { font: 600 11.5px $font-family-sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: $dss-muted; margin-bottom: 6px; }
 
 // The navbar and footer sit on the training index's column: a 1368-px box with 28 px of padding (1312 px of
 // content), so every DSS page lines up with the IQSS site. The page grid (sidebar, body, margin, in
@@ -103,7 +77,7 @@ footer.footer .nav-footer { padding-left: 28px; padding-right: 28px; } // Quarto
 // Light / Dark / System menu that dss-switch.html adds.
 .navbar { border-bottom: 1px solid $dss-rule; padding-top: 14px; padding-bottom: 14px; }
 .navbar .navbar-brand img.navbar-logo, .navbar img.navbar-logo { max-height: 72px !important; height: 72px; width: auto; }
-.navbar .navbar-nav .nav-link { font-weight: 500; font-size: 14px; color: $body-color; }
+.navbar .navbar-nav .nav-link { font-weight: 400; font-size: 15px; color: $body-color; }
 
 // The pinned navbar is position: fixed, so the body reserves its height as padding. Quarto's own
 // stylesheet reserves 64px, which is right for its default navbar and wrong for this one: the 72px
@@ -165,10 +139,45 @@ body.nav-fixed { padding-top: 112px; }
 .navbar .dss-theme-switch .dropdown-item .bi { width: 1.2em; display: inline-block; }
 .navbar .dss-theme-switch .dropdown-item.active { background: $dss-blue; color: #fff; }
 
-// Sidebar and page navigation.
-.sidebar-navigation .sidebar-item-container .sidebar-item-text, .sidebar-navigation .sidebar-section .sidebar-item-text { font-size: 14px; }
-.sidebar-navigation .sidebar-item-container .active .sidebar-item-text { color: $dss-blue; font-weight: 500; }
-.nav-page .nav-page-text { font-weight: 500; }
+// Navigation is independent of the reading column.
+:is(#quarto-header .navbar .nav-link, #quarto-header .dropdown-item,
+    #quarto-sidebar .sidebar-item-text, #TOC .nav-link, #toc-title,
+    .quarto-page-breadcrumbs .breadcrumb-item, .quarto-page-breadcrumbs .breadcrumb-item a,
+    .page-navigation .nav-page-text) {
+  font-family: $font-family-sans-serif;
+  font-size: 15px;
+  font-weight: var(--dss-nav-weight, 400);
+}
+:is(#quarto-header, #quarto-sidebar, #TOC) :is(.active, [aria-current="page"], [aria-current="location"]),
+.quarto-page-breadcrumbs .breadcrumb-item:last-child, #toc-title {
+  --dss-nav-weight: 600;
+}
+
+main.content {
+  font-family: $dss-reading-font;
+  font-size: 22px;
+  line-height: 1.55;
+}
+#quarto-document-content {
+  :is(.prompt, .guide-note, .example-output, .guide-example, .callout, .footnotes)
+    :is(p, li, summary, .callout-title-container) {
+    font-family: $dss-reading-font;
+    font-size: 20px;
+    line-height: 1.55;
+  }
+  table, table.table :is(p, li) {
+    font-family: $dss-reading-font;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  table th { font-weight: 600; }
+  :is(.copy-prompt, .download-button) { font-family: $font-family-sans-serif; font-size: 15px; }
+  :is(pre, code, kbd, samp) { font-family: $font-family-monospace; font-variant-ligatures: none; }
+  code:not(pre code) { font-size: calc(0.9em - 1px); color: $code-color; }
+  th code:not(pre code) { font-size: calc(1em - 1px); }
+  pre { font-size: 17px; }
+  pre code { font-size: inherit; }
+}
 
 // Callouts and code.
 .callout { border-radius: 4px; }
@@ -177,7 +186,7 @@ body.nav-fixed { padding-top: 112px; }
 // left edge, no title strip; untitled boxes stay untitled) with the whole box washed in the callout's color and the
 // the gray outer border gone, so a box reads as a box, as the 2021 alert boxes did.
 @each $k, $c in (note: $callout-color-note, tip: $callout-color-tip, warning: $callout-color-warning, important: $callout-color-important, caution: $callout-color-caution) {
-  div.callout-#{$k}.callout-style-simple { background: mix($c, $body-bg, $dss-callout-tint); border-right-color: transparent; border-top-color: transparent; border-bottom-color: transparent; }
+  div.callout-#{$k}.callout-style-simple { background: if($k == note, $dss-note-bg, mix($c, $body-bg, $dss-callout-tint)); border-right-color: transparent; border-top-color: transparent; border-bottom-color: transparent; }
 }
 pre.sourceCode, div.sourceCode { border-radius: 4px; }
 // Output blocks (Steve, 2026-08-29, chosen from a mockup): a rule down the left edge marks what the code printed, no fill;
@@ -204,7 +213,7 @@ footer.footer .nav-footer { align-items: center; }
 // would otherwise win on size, weight, and a 0.8 opacity that dulls the color. Added 0.4.1 for IQSS/dss-ps,
 // whose cover carries "Noah Greifer / Published ...".
 #title-block-header.quarto-title-block.default {
-  .quarto-title-meta-heading { font: 600 11.5px Montserrat, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: $dss-muted; opacity: 1; margin-top: 0; }
+  .quarto-title-meta-heading { font: 600 11.5px $font-family-sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: $dss-muted; opacity: 1; margin-top: 0; }
   .quarto-title-meta-contents { font-size: 14px; color: $body-color; p { margin-bottom: 0; } }
   .quarto-title-meta:has(.quarto-title-meta-heading) { margin-top: 20px; padding-bottom: 16px; border-bottom: 1px solid $dss-rule; margin-bottom: 24px; }
 }
