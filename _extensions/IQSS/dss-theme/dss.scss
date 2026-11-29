@@ -18,6 +18,7 @@ $navbar-fg: #4a4037 !default;
 $navbar-hl: #345f96 !default;
 $footer-bg: #e9e1d1 !default;
 $footer-fg: #5c677a !default;
+$footer-font-size: 13px !default;
 $code-block-bg: #e1d9c9 !default;
 $code-color: #234a75 !default;
 $callout-color-note: #345f96 !default;
@@ -31,6 +32,7 @@ $dss-orange: #bf5803 !default;
 $dss-light: #e1d9c9 !default;
 $dss-muted: #5c677a !default;
 $dss-rule: #cdc5b6 !default;
+$dss-footnote-bg: #f3eee5 !default;
 $dss-note-bg: mix($callout-color-note, $body-bg, 4%) !default;
 $dss-callout-tint: 10% !default;   // a callout box: this much of its color on the page ground (the tint Quarto itself uses for a title strip)
 
@@ -177,6 +179,25 @@ main.content {
   th code:not(pre code) { font-size: calc(1em - 1px); }
   pre { font-size: 17px; }
   pre code { font-size: inherit; }
+}
+
+@media (max-width: 599.98px) {
+  main.content { font-size: 19px; }
+  #quarto-document-content {
+    :is(.prompt, .guide-note, .example-output, .guide-example, .callout)
+      :is(p, li, summary, .callout-title-container) { font-size: 18px; }
+    table, table.table :is(p, li) { font-size: 16px; }
+  }
+}
+
+// Quarto copies the footnote, including its backlink, into the hover popup.
+.tippy-box[data-theme~="quarto"]:has(> .tippy-content [role="doc-backlink"]) {
+  background-color: $dss-footnote-bg;
+  border-color: mix($body-color, $body-bg, 30%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+.tippy-content:has([role="doc-backlink"]) {
+  font: 400 18px/1.5 $dss-reading-font;
 }
 
 // Callouts and code.
