@@ -1,12 +1,14 @@
 /*-- scss:defaults --*/
 // Graphite ground, Muted stone text, and Faded denim links.
 $body-bg: #232323 !default;
-$body-color: #b4b1ac !default;
+$body-color: #cac7c2 !default;
+$dss-reading-color: $body-color !default;
+$dss-heading-color: #dee1e4 !default;
 $pre-color: $body-color !default;
 $primary: #879eb7 !default;
 $link-color: #879eb7 !default;
 $navbar-bg: #232323 !default;
-$navbar-fg: #b4b1ac !default;
+$navbar-fg: $body-color !default;
 $navbar-hl: #879eb7 !default;
 $footer-bg: #232323 !default;
 $footer-fg: #9aa5b5 !default;
@@ -28,6 +30,13 @@ $dss-note-bg: #26303e !default;
 $dss-callout-tint: 17% !default;   // more than in light: a tint reads fainter on a dark ground
 
 /*-- scss:rules --*/
+// Use the local heading ink so illustrated pages can supply a color for pale paper.
+:is(main.content, .tippy-content) :is(strong, b, th, dt, .fw-bold, .fw-semibold):not(:where(a, a *, button, button *, pre *, code *, nav *)) {
+  color: var(--dss-heading-color);
+}
+// Bootstrap tables can assign foregrounds directly to the cells.
+main.content .table > :not(caption) > * > th { color: var(--dss-heading-color); }
+
 // The orange button reads better dark-on-light here than white-on-orange.
 .navbar .navbar-nav .nav-link[href="https://www.iq.harvard.edu/data-science-services/contact-us"] { color: #232323; &:hover { color: #232323; } }
 
