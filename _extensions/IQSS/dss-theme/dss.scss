@@ -267,3 +267,125 @@ footer.footer .nav-footer { align-items: center; }
   .quarto-title-meta-contents { font-size: 14px; color: $body-color; p { margin-bottom: 0; } }
   .quarto-title-meta:has(.quarto-title-meta-heading) { margin-top: 20px; padding-bottom: 16px; border-bottom: 1px solid $dss-rule; margin-bottom: 24px; }
 }
+
+/*-- scss:uses --*/
+@use "sass:math" as dss-math;
+@use "sass:color" as dss-color;
+@use "sass:string" as dss-string;
+
+/*-- scss:functions --*/
+@function dss-linear-channel($channel) {
+  $v: dss-math.div($channel, 255);
+  @if $v <= .04045 { @return dss-math.div($v, 12.92); }
+  @return dss-math.pow(dss-math.div($v + .055, 1.055), 2.4);
+}
+@function dss-linear-rgb($color, $channel) {
+  @return dss-linear-channel(dss-color.channel($color, $channel, $space: rgb));
+}
+@function dss-luminance($color) {
+  @return .2126 * dss-linear-rgb($color, "red") + .7152 * dss-linear-rgb($color, "green") + .0722 * dss-linear-rgb($color, "blue");
+}
+// Preserve the ink's hue while setting its contrast against the named surface.
+@function dss-light-ink($ink, $surface, $ratio) {
+  $target: dss-math.div(dss-luminance($surface) + .05, $ratio) - .05;
+  $scale: dss-math.div($target, dss-luminance($ink));
+  $r: dss-linear-rgb($ink, "red") * $scale;
+  $g: dss-linear-rgb($ink, "green") * $scale;
+  $b: dss-linear-rgb($ink, "blue") * $scale;
+  @return dss-string.unquote("color(srgb-linear #{$r} #{$g} #{$b})");
+}
+
+/*-- scss:defaults --*/
+$dss-light-body-contrast: 10 !default;
+
+/*-- scss:rules --*/
+@if dss-luminance($body-bg) > .5 {
+  $body-ratio: $dss-light-body-contrast;
+  $card: $dss-footnote-bg;
+  $guide-panel: dss-color.mix(black, $body-bg, 3.5%);
+  $stripe: dss-color.mix(black, $body-bg, dss-math.percentage(dss-math.div(11, 255)));
+  body.quarto-light {
+    --dss-reading-color: #{dss-light-ink(#373028, $body-bg, $body-ratio)};
+    --dss-heading-color: #{dss-light-ink(#3f3933, $body-bg, .9 * $body-ratio)};
+    --dss-light-nav: #{dss-light-ink(#4a4037, $body-bg, .8 * $body-ratio)};
+    --dss-light-nav-accent: #{dss-light-ink(#345f96, $body-bg, .8 * $body-ratio)};
+    --dss-light-credit: #{dss-light-ink(#5c677a, $body-bg, .8 * $body-ratio)};
+    --dss-light-link: #{dss-light-ink(#345f96, $body-bg, .5 * $body-ratio)};
+    --dss-light-link-hover: #{dss-light-ink(#345f96, $body-bg, dss-math.div(2 * $body-ratio, 3))};
+    --dss-light-code: #{dss-light-ink(#234a75, $code-block-bg, .7 * $body-ratio)};
+    --dss-light-block: #{dss-light-ink(#4a4037, $body-bg, .8 * $body-ratio)};
+    --dss-light-card-heading: #{dss-light-ink(#3f3933, $card, .9 * $body-ratio)};
+    --dss-light-card-body: #{dss-light-ink(#463d35, $card, $body-ratio)};
+    --dss-light-card-part: #{dss-light-ink(#6c7578, $card, .45 * $body-ratio)};
+    --dss-light-card-number: #{dss-light-ink(#c8a23c, $card, .3 * $body-ratio)};
+    --dss-light-card-preview: #{dss-light-ink(#286b8c, $card, .5 * $body-ratio)};
+    --dss-light-card-open: #{dss-light-ink(#345f96, $card, .55 * $body-ratio)};
+    --dss-light-card-open-hover: #{dss-light-ink(#2a4c78, $card, .75 * $body-ratio)};
+    --dss-light-card-back: #{dss-light-ink(#4f5856, $card, .65 * $body-ratio)};
+    --dss-light-card-back-hover: #{dss-light-ink(#262c2d, $card, 1.2 * $body-ratio)};
+    --dss-light-overview-credit: #{dss-light-ink(#6c7578, $body-bg, .5 * $body-ratio)};
+    :is(b, strong) { font-weight: 600; }
+    #quarto-skip-link:focus { color: var(--dss-light-link); }
+    main.content { color: var(--dss-reading-color); }
+    main.content h3 { opacity: 1; }
+    #quarto-document-content {
+      :is(h1, h2, h3, h4, h5, h6) { color: var(--dss-heading-color); }
+      h3 { opacity: 1; }
+      :is(p, li) > a[href]:not(.btn, .dss-btn, .download-button, .footnote-back, .tippy-content a, #footnotes a, :has(code, img)) {
+        color: var(--dss-light-link);
+        &:is(:hover, :focus-visible) { color: var(--dss-light-link-hover); }
+      }
+      code:not(pre code, th code) { color: var(--dss-light-code); }
+      pre code { color: var(--dss-light-block); }
+      .prompt blockquote { color: dss-light-ink(#655f57, $body-bg, .6 * $body-ratio); }
+      :is(.copy-prompt, a.download-button) { color: dss-light-ink(#345f96, $body-bg, .6 * $body-ratio); }
+      :is(.guide-note, .example-output) {
+        color: dss-light-ink(#463d35, $guide-panel, .75 * $body-ratio);
+        --dss-light-block: #{dss-light-ink(#4a4037, $guide-panel, .8 * $body-ratio)};
+        --dss-light-link: #{dss-light-ink(#345f96, $guide-panel, .5 * $body-ratio)};
+        --dss-light-link-hover: #{dss-light-ink(#345f96, $guide-panel, dss-math.div(2 * $body-ratio, 3))};
+      }
+      table.table :is(th, td) { color: var(--dss-table-text, var(--dss-light-table-plain)); }
+      .guide-example summary { color: dss-light-ink(#6c757d, $body-bg, .5 * $body-ratio); }
+      .callout-note.callout-style-simple {
+        --dss-light-note-body: #{dss-light-ink(#463d35, $dss-note-bg, .75 * $body-ratio)};
+      }
+    }
+    --dss-light-table-plain: #{dss-light-ink(#463d35, $body-bg, .82 * $body-ratio)};
+    --dss-light-table-shaded: #{dss-light-ink(#463d35, $stripe, .75 * $body-ratio)};
+    #quarto-header .navbar .nav-link:not([href$="/contact-us"]),
+    #quarto-sidebar .sidebar-item-text:not(.active),
+    #quarto-margin-sidebar #TOC .nav-link:not(.active),
+    .page-navigation .pagination-link, .nav-footer .nav-link { color: var(--dss-light-nav); }
+    .quarto-page-breadcrumbs .breadcrumb-item a,
+    #quarto-sidebar .sidebar-item-text:not(.active):is(:hover, :focus-visible),
+    #quarto-header .navbar .nav-link:not([href$="/contact-us"]):is(:hover, :focus-visible) { color: var(--dss-light-nav-accent); }
+    #quarto-sidebar .sidebar-item-text.active,
+    #quarto-header .quarto-secondary-nav .breadcrumb-item a:hover { color: var(--dss-light-link); }
+    #quarto-margin-sidebar #TOC .nav-link:not(.active):is(:hover, :focus-visible) { color: var(--dss-light-nav-accent) !important; border-left-color: currentColor; }
+    #quarto-margin-sidebar #TOC .nav-link.active { color: var(--dss-light-link) !important; border-left-color: currentColor; }
+    #TOC #toc-title { color: var(--dss-heading-color); opacity: 1; }
+    #quarto-header .navbar .nav-link[href$="/contact-us"] {
+      color: white;
+      background-color: dss-light-ink(#bf5803, white, .45 * $body-ratio);
+      &:is(:hover, :focus-visible) { background-color: dss-light-ink(#bf5803, white, .6 * $body-ratio); }
+    }
+    .nav-footer-left { color: var(--dss-light-credit); }
+    #quarto-appendix.default #footnotes > h2 { opacity: 1; }
+    #footnotes ol { color: var(--dss-reading-color); }
+    #footnotes a {
+      --dss-endnote-target: var(--dss-light-link);
+      // Compensate for Quarto's 90% list opacity on the page background.
+      color: rgb(from var(--dss-endnote-target)
+        calc((r - #{.1 * dss-color.channel($body-bg, "red", $space: rgb)}) / .9)
+        calc((g - #{.1 * dss-color.channel($body-bg, "green", $space: rgb)}) / .9)
+        calc((b - #{.1 * dss-color.channel($body-bg, "blue", $space: rgb)}) / .9));
+      &:is(:hover, :focus-visible) { --dss-endnote-target: var(--dss-light-link-hover); }
+    }
+    .tippy-content:has([role="doc-backlink"]) {
+      color: dss-light-ink(#4a4037, $card, .9 * $body-ratio);
+      a { color: dss-light-ink(#345f96, $card, .5 * $body-ratio); }
+      a:is(:hover, :focus-visible) { color: dss-light-ink(#345f96, $card, dss-math.div(2 * $body-ratio, 3)); }
+    }
+  }
+}
