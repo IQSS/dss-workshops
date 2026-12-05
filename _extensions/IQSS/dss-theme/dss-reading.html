@@ -1,0 +1,11 @@
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Inline code also marks filenames and commands. Only standalone product
+  // names use the software-name ink; linked names keep the inline-code color.
+  const tools = new Set(["Claude", "Claude Code", "Codex", "Git", "Python", "Quarto", "R",
+    "Word", "just", "pueue", "targets"]);
+  for (const code of document.querySelectorAll("#quarto-document-content code:not(a code, pre code)")) {
+    if (tools.has(code.textContent)) code.setAttribute("data-tool-name", "");
+  }
+});
+</script>

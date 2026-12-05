@@ -339,6 +339,10 @@ $dss-light-body-contrast: 10 !default;
       pre code { color: var(--dss-light-block); }
       .prompt blockquote { color: dss-light-ink(#655f57, $body-bg, .6 * $body-ratio); }
       :is(.copy-prompt, a.download-button) { color: dss-light-ink(#345f96, $body-bg, .6 * $body-ratio); }
+      .copy-prompt:is(:hover, :focus-visible) {
+        background-color: #cdd6de;
+        color: dss-light-ink(#345f96, #cdd6de, .6 * $body-ratio);
+      }
       :is(.guide-note, .example-output) {
         color: dss-light-ink(#463d35, $guide-panel, .75 * $body-ratio);
         --dss-light-block: #{dss-light-ink(#4a4037, $guide-panel, .8 * $body-ratio)};
@@ -386,6 +390,131 @@ $dss-light-body-contrast: 10 !default;
       color: dss-light-ink(#4a4037, $card, .9 * $body-ratio);
       a { color: dss-light-ink(#345f96, $card, .5 * $body-ratio); }
       a:is(:hover, :focus-visible) { color: dss-light-ink(#345f96, $card, dss-math.div(2 * $body-ratio, 3)); }
+    }
+  }
+}
+
+/*-- scss:functions --*/
+// Scale linear RGB to the target luminance. Desaturate only when a channel
+// would exceed the display gamut, keeping the requested contrast.
+@function dss-dark-ink($ink, $surface, $ratio) {
+  $target: dss-math.min(1, $ratio * (dss-luminance($surface) + .05) - .05);
+  $scale: dss-math.div($target, dss-luminance($ink));
+  $r: dss-linear-rgb($ink, "red") * $scale;
+  $g: dss-linear-rgb($ink, "green") * $scale;
+  $b: dss-linear-rgb($ink, "blue") * $scale;
+  $peak: dss-math.max($r, $g, $b);
+  @if $peak > 1 {
+    $chroma: dss-math.div(1 - $target, $peak - $target);
+    $r: $target + ($r - $target) * $chroma;
+    $g: $target + ($g - $target) * $chroma;
+    $b: $target + ($b - $target) * $chroma;
+  }
+  @return dss-string.unquote("color(srgb-linear #{$r} #{$g} #{$b})");
+}
+
+/*-- scss:defaults --*/
+$dss-dark-body-contrast: 10 !default;
+
+/*-- scss:rules --*/
+@if dss-luminance($body-bg) < .5 {
+  $ratio: $dss-dark-body-contrast;
+  $panel: dss-color.mix(white, $body-bg, 7%);
+  body.quarto-dark {
+    --dss-reading-color: #{dss-dark-ink(#d0ceca, $body-bg, $ratio)};
+    --dss-heading-color: #{dss-dark-ink(#dee1e4, $body-bg, 1.2 * $ratio)};
+    --dss-dark-nav: #{dss-dark-ink(#cac7c2, $body-bg, .9 * $ratio)};
+    --dss-dark-nav-accent: #{dss-dark-ink(#879eb7, $body-bg, .9 * $ratio)};
+    --dss-dark-credit: #{dss-dark-ink(#9aa5b5, $body-bg, .9 * $ratio)};
+    --dss-dark-link: #{dss-dark-ink(#879eb7, $body-bg, .7 * $ratio)};
+    --dss-dark-link-hover: #{dss-dark-ink(#879eb7, $body-bg, .8 * $ratio)};
+    --dss-dark-overview-credit: #{dss-dark-ink(#9aa5b5, $body-bg, .65 * $ratio)};
+    --dss-dark-table-plain: #{dss-dark-ink(#cac7c2, $body-bg, .95 * $ratio)};
+    --dss-dark-table-shaded: #{dss-dark-ink(#cac7c2, $panel, .8 * $ratio)};
+    :is(strong, b) { font-weight: 600; }
+    #quarto-document-content {
+      :is(h1, h2, h3) { opacity: 1; }
+      :is(.level1, .level2, .level3) > :is(h1, h2, h3), #title-block-header h1.title { color: var(--dss-heading-color); }
+      :is(p, li) > a[href]:not(.btn, .dss-btn, .download-button, .footnote-back, .tippy-content a, #footnotes a, :has(code, img)) {
+        color: var(--dss-dark-link);
+        &:is(:hover, :focus-visible) { color: var(--dss-dark-link-hover); }
+      }
+      code:not(pre code, th code) { color: dss-dark-ink(#95a7ba, $code-block-bg, .75 * $ratio); }
+      code[data-tool-name]:not(a code, pre code, th code) { color: dss-dark-ink(#95a7ba, $code-block-bg, .85 * $ratio); }
+      pre:not(.sourceCode) > code { color: var(--dss-dark-table-plain); }
+      .prompt blockquote { color: dss-dark-ink(#98958f, $body-bg, .7 * $ratio); }
+      :is(.copy-prompt, a.download-button) { color: var(--dss-dark-link); }
+      .copy-prompt:is(:hover, :focus-visible) {
+        background-color: #344353;
+        color: dss-dark-ink(#879eb7, #344353, .7 * $ratio);
+      }
+      :is(.guide-note, .example-output) {
+        color: var(--dss-dark-table-shaded);
+        :is(strong, b) { color: dss-dark-ink(#dee1e4, $panel, $ratio); font-weight: 600; }
+        pre:not(.sourceCode) > code { color: dss-dark-ink(#cac7c2, $panel, .95 * $ratio); }
+      }
+      table.table thead th { color: var(--dss-heading-color); font-weight: 600; }
+      table.table tbody :is(td, th) { color: var(--dss-table-text, var(--dss-dark-table-plain)); }
+      .guide-example summary { color: dss-dark-ink(#6c757d, $body-bg, .7 * $ratio); }
+      #choose-for-the-task-and-available-hardware .callout-note {
+        color: dss-dark-ink(#cac7c2, $dss-note-bg, .8 * $ratio);
+        .callout-header { opacity: 1; }
+        .callout-title-container { font-weight: 600; color: dss-dark-ink(#dee1e4, $dss-note-bg, $ratio); }
+      }
+    }
+    #quarto-header .navbar a.nav-link[href]:not([href$="/contact-us"]),
+    #quarto-sidebar .sidebar-item-text:not(.active), #quarto-margin-sidebar #TOC .nav-link:not(.active),
+    .page-navigation .pagination-link, .nav-footer-right .nav-link { color: var(--dss-dark-nav); }
+    #quarto-sidebar .sidebar-item-text:not(.active):is(:hover, :focus-visible),
+    .page-navigation .pagination-link:is(:hover, :focus-visible),
+    #title-block-header .breadcrumb-item a, #quarto-header .quarto-secondary-nav .breadcrumb-item a { color: var(--dss-dark-nav-accent); }
+    #quarto-margin-sidebar #TOC .nav-link:not(.active):is(:hover, :focus-visible) { color: var(--dss-dark-nav-accent) !important; border-left-color: currentColor; }
+    #quarto-sidebar .sidebar-item-text.active, #quarto-skip-link:focus { color: var(--dss-dark-link); }
+    #quarto-margin-sidebar #TOC .nav-link.active { color: var(--dss-dark-link) !important; border-left-color: currentColor; }
+    #TOC #toc-title { color: dss-dark-ink(#cac7c2, $body-bg, $ratio); }
+    #quarto-header .navbar .nav-link[href$="/contact-us"] {
+      color: $body-bg; background-color: dss-dark-ink(#e39558, $body-bg, .65 * $ratio);
+      &:is(:hover, :focus-visible) { background-color: dss-dark-ink(#e39558, $body-bg, .75 * $ratio); }
+    }
+    .nav-footer-left, .nav-footer-right .nav-link:is(:hover, :focus-visible) { color: var(--dss-dark-credit); }
+    #quarto-appendix.default #footnotes > h2 { opacity: 1; color: var(--dss-heading-color); }
+    #footnotes ol { color: var(--dss-reading-color); }
+    #footnotes ol a {
+      --dss-endnote-target: #{dss-dark-ink(#879eb7, $body-bg, .6 * $ratio)};
+      // Undo the list's 90% opacity for links only.
+      color: rgb(from var(--dss-endnote-target)
+        calc((r - #{.1 * dss-color.channel($body-bg, "red", $space: rgb)}) / .9)
+        calc((g - #{.1 * dss-color.channel($body-bg, "green", $space: rgb)}) / .9)
+        calc((b - #{.1 * dss-color.channel($body-bg, "blue", $space: rgb)}) / .9));
+      &:is(:hover, :focus-visible) { --dss-endnote-target: var(--dss-dark-link); }
+    }
+    .tippy-content:has([role="doc-backlink"]) {
+      color: dss-dark-ink(#cac7c2, $dss-footnote-bg, .9 * $ratio);
+      a { color: dss-dark-ink(#879eb7, $dss-footnote-bg, .6 * $ratio); }
+      a:is(:hover, :focus-visible) { color: dss-dark-ink(#879eb7, $dss-footnote-bg, .7 * $ratio); }
+    }
+    :is(.console-page, .garage-page, .library-page) :is(.console-legend, .garage-legend, .companion-links, .creator-credit) {
+      color: var(--dss-dark-overview-credit);
+      a { color: inherit; }
+    }
+    :is(.console-page, .garage-page) #readout:not(#board #readout) {
+      // The toolkit's desktop note keeps its own paper and ink colors.
+      @each $role, $hue, $fraction in
+          (title, #dee1e4, 1.2), (body, #cac7c2, 1), (emphasis, #e6e9ed, 1.2),
+          (part, #9aa5b5, .55), (number, #c8a23c, .55), (preview, #8dd3eb, .8),
+          (open, #879eb7, .7), (open-hover, #879eb7, .8), (back, #c4cbd3, .8), (back-hover, #e6e9ed, 1.1) {
+        --dss-overview-#{$role}: #{dss-dark-ink($hue, $dss-footnote-bg, $ratio * $fraction)};
+      }
+      :is(h1, h2) { color: var(--dss-overview-title); }
+      p { color: var(--dss-overview-body); }
+      p.how b { color: var(--dss-overview-emphasis); }
+      .eyebrow { color: var(--dss-overview-part); }
+      .n { color: var(--dss-overview-number); }
+      .sequence-preview { color: var(--dss-overview-preview); }
+      .go { color: var(--dss-overview-open); }
+      .go:is(:hover, :focus-visible) { color: var(--dss-overview-open-hover); }
+      .overview-back { color: var(--dss-overview-back); }
+      .overview-back:is(:hover, :focus-visible) { color: var(--dss-overview-back-hover); }
     }
   }
 }
