@@ -1,0 +1,43 @@
+<script>
+(() => {
+  const tracker = document.querySelector("script[data-goatcounter]");
+  if (!tracker) return;
+  const site = new URL(tracker.dataset.goatcounter).hostname.split(".")[0];
+  const published = site === "stevenworthington"
+    ? ["https://stevenworthington.org", "https://www.stevenworthington.org"].includes(location.origin)
+    : location.origin === "https://iqss.github.io" && location.pathname.startsWith("/" + site + "/");
+  if (!published) return;
+
+  async function countNetwork() {
+    const counter = window.goatcounter;
+    try {
+      if (counter.no_onload || navigator.webdriver || counter.filter()) return;
+      const response = await fetch("https://dss-network-count.pages.dev/network", {
+        credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store",
+      });
+      if (response.status !== 200) return;
+      const network = await response.text();
+      if (network !== "harvard" && network !== "other") return;
+      counter.count({
+        event: true, path: "network-" + network,
+        title: network === "harvard" ? "Harvard network" : "Other networks",
+        referrer: () => "",
+      });
+    } catch {
+      // A blocked or unavailable lookup leaves the ordinary page count intact.
+    }
+  }
+
+  function whenVisible() {
+    if (document.visibilityState !== "visible") return;
+    document.removeEventListener("visibilitychange", whenVisible);
+    countNetwork();
+  }
+  function ready() {
+    document.addEventListener("visibilitychange", whenVisible);
+    whenVisible();
+  }
+  if (window.goatcounter?.count) ready();
+  else tracker.addEventListener("load", ready, {once: true});
+})();
+</script>
